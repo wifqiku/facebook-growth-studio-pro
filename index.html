@@ -96,7 +96,54 @@ if(id==='settings'){shell('Pengaturan','Kelola data lokal dan informasi integras
 function addPage(){let n=$('#pname').value.trim();if(!n)return alert('Isi nama halaman.');pages.push({name:n,url:$('#purl').value.trim()});save('pages',pages);listPages()}
 function listPages(){let el=$('#pageList');if(!el)return;el.innerHTML=pages.length?pages.map((p,i)=>`<div class="item"><b>${esc(p.name)}</b><small>${esc(p.url||'URL belum ditambahkan')}</small> <button class="btn" onclick="delPage(${i})">Hapus</button></div>`).join(''):'<p class="muted">Belum ada halaman.</p>'}
 function delPage(i){pages.splice(i,1);save('pages',pages);listPages()}
-function generateContent(){let topic=$('#ctopic').value.trim()||'misteri yang belum terpecahkan',type=$('#ctype').value,tone=$('#tone').value;let r=`JUDUL\n${topic.toUpperCase()} — Kisah ${type.toLowerCase()} yang bikin penasaran\n\nHOOK\nPernah membayangkan jika hal yang terlihat biasa ternyata menyimpan cerita mengerikan?\n\nCAPTION\n${topic}. Simak sampai akhir dan tulis pendapatmu: bagian mana yang paling membuat penasaran?\n\nGAYA: ${tone}\n\nCATATAN EDITOR\nPastikan detail film atau cerita akurat. Hindari klaim palsu, spoiler tanpa peringatan, dan materi yang tidak memiliki izin.`;out('#contentResult',r)}
+function generateContent(){
+async function generateContent() {
+  const topic = $('#ctopic').value.trim() || 'Misteri yang belum terpecahkan';
+  const type = $('#ctype').value;
+  const tone = $('#tone').value;
+  const result = $('#contentResult');
+
+  result.textContent = 'Sedang meminta bantuan AI Gemini...';
+
+  const prompt = `
+Kamu adalah ahli strategi konten Facebook yang profesional.
+Buatkan konten Facebook bertema horor berdasarkan informasi berikut:
+
+Topik: ${topic}
+Jenis konten: ${type}
+Gaya bahasa: ${tone}
+
+Buat hasil dalam bahasa Indonesia dengan format:
+1. JUDUL yang menarik.
+2. HOOK pembuka yang membuat penasaran.
+3. CAPTION Facebook yang menarik dan alami.
+4. PERTANYAAN untuk mengundang komentar.
+5. HASHTAG yang relevan.
+
+Buat konten orisinal, tidak berlebihan, dan jangan mengarang fakta tentang film.
+`;
+
+  try {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'AI gagal memproses permintaan.');
+    }
+
+    result.textContent = data.result || 'AI tidak memberikan hasil.';
+  } catch (error) {
+    result.textContent = 'Gagal menghubungkan ke AI Gemini: ' + error.message;
+  }
+ }
+       }
 function saveIdea(){let t=$('#contentResult').textContent;if(!t||t.startsWith('Hasil draft'))return alert('Buat draft dulu.');ideas.push({text:t,date:new Date().toISOString()});save('ideas',ideas);alert('Ide tersimpan.')}
 function generateReel(){let t=$('#rtopic').value.trim()||'Misteri rumah tua',d=$('#rduration').value,f=$('#rformat').value;out('#reelResult',`KONSEP REELS: ${t}\nFormat: ${f} | Durasi: ${d}\n\n0-3 DETIK — HOOK\n"Jangan lewatkan detail kecil di tempat ini..."\n\n3-10 DETIK — PEMBANGUNAN SUASANA\nTampilkan konteks dan detail visual yang membuat penonton ingin tahu.\n\n10-20 DETIK — INTI CERITA\nSampaikan satu fakta/adegan utama dengan narasi ringkas.\n\nBAGIAN AKHIR — RETENSI & INTERAKSI\nAkhiri dengan pertanyaan yang relevan, bukan pancingan menyesatkan.\n\nCATATAN PRODUKSI\nGunakan audio berlisensi, subtitle jelas, potongan cepat yang nyaman ditonton, dan materi video yang kamu miliki izinnya.`)}
 function makeTags(){let c=$('#hcat').value;let tags={'Film horor':'#FilmHoror #FilmHorror #RekomendasiFilm #ReviewFilm #PecintaFilm #HorrorMovie','Cerita mistis':'#CeritaMistis #CeritaHoror #KisahMisteri #CeritaMalam #DuniaMisteri','Review film':'#ReviewFilm #UlasanFilm #FilmHoror #MovieReview #PecintaFilm','Rekomendasi film':'#RekomendasiFilm #FilmHoror #WajibNonton #MovieLovers #FilmSeru','Horor Indonesia':'#HororIndonesia #FilmHororIndonesia #CeritaHoror #FilmLokal #PecintaHoror','Video misteri':'#VideoMisteri #FaktaMisteri #KisahMisteri #MisteriDunia #KontenHoror'};out('#tagResult',tags[c]+'\n\nGunakan 3-6 hashtag yang paling sesuai, lalu evaluasi hasilnya. Ini saran tematik, bukan data hashtag paling populer real-time.')}
