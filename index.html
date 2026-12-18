@@ -80,7 +80,13 @@ function area(label,id,placeholder){return `<div class="field"><label>${label}</
 function out(id,text){$(id).textContent=text}
 function copyResult(id){navigator.clipboard?.writeText($(id).textContent).then(()=>alert('Teks disalin.')).catch(()=>alert('Salin teks secara manual.'))}
 function render(id){
-if(id==='pages'){shell('Multi-Page Manager','Simpan daftar halaman yang kamu kelola.',`<div class="panel">${field('Nama halaman','pname','Contoh: Dunia Horor')}${field('URL halaman (opsional)','purl','https://facebook.com/...')}<button class="btn primary" onclick="addPage()">＋ Tambah halaman</button></div><div class="panel"><h3>Daftar halaman</h3><div id="pageList" class="list"></div></div>`);listPages()}
+
+if(id==='pages'){
+shell('Multi-Page Manager','Kelola halaman Facebook yang terhubung.',`<div class="panel"><h3>Hubungkan Facebook</h3><p class="muted" id="fbStatus">Memeriksa koneksi...</p><button class="btn primary" onclick="connectFacebook()">🔵 Hubungkan Facebook</button> <button class="btn" onclick="loadFacebookPages()">↻ Muat ulang halaman</button><div id="fbPageList" class="list" style="margin-top:12px"></div></div><div class="panel"><h3>Tambah halaman manual</h3>${field('Nama halaman','pname','Contoh: Dunia Horor')}${field('URL halaman (opsional)','purl','https://facebook.com/...')}<button class="btn primary" onclick="addPage()">＋ Tambah halaman</button></div><div class="panel"><h3>Daftar halaman manual</h3><div id="pageList" class="list"></div></div>`);
+listPages();
+loadFacebookPages();
+}
+
 if(id==='content'){shell('AI Content Studio','Buat draft kreatif. Hasil dibuat dari template lokal dan bisa kamu edit.',`<div class="panel"><div class="row"><div class="field"><label>Tema konten</label><select id="ctype"><option>Cuplikan film horor</option><option>Cerita horor pendek</option><option>Fakta misteri</option><option>Rekomendasi film</option><option>Review film</option><option>Konten horor AI</option></select></div><div class="field"><label>Gaya</label><select id="tone"><option>Mencekam dan bikin penasaran</option><option>Misterius dan elegan</option><option>Santai dan menghibur</option><option>Informatif</option></select></div></div>${field('Judul / topik','ctopic','Contoh: Rumah kosong di ujung desa') }<button class="btn primary" onclick="generateContent()">Buat draft konten</button><div class="result" id="contentResult">Hasil draft akan muncul di sini.</div><button class="btn" onclick="copyResult('#contentResult')">Salin hasil</button><button class="btn" onclick="saveIdea()">Simpan ide</button></div>`)}
 if(id==='reels'){shell('Reels Studio','Susun struktur video pendek dengan pembuka yang kuat.',`<div class="panel">${field('Topik video','rtopic','Contoh: Penampakan di lorong rumah sakit') }<div class="row"><div class="field"><label>Durasi</label><select id="rduration"><option>15 detik</option><option>30 detik</option><option>45 detik</option><option>60 detik</option></select></div><div class="field"><label>Format</label><select id="rformat"><option>Narasi misteri</option><option>Review cuplikan</option><option>Daftar rekomendasi</option><option>Fakta horor</option></select></div></div><button class="btn primary" onclick="generateReel()">Buat storyboard</button><div class="result" id="reelResult">Storyboard akan muncul di sini.</div><button class="btn" onclick="copyResult('#reelResult')">Salin storyboard</button></div>`)}
 if(id==='hashtags'){shell('Hashtag Analyzer','Pilih kelompok hashtag sesuai tema. Periksa kembali relevansinya sebelum digunakan.',`<div class="panel"><div class="field"><label>Subtema</label><select id="hcat"><option>Film horor</option><option>Cerita mistis</option><option>Review film</option><option>Rekomendasi film</option><option>Horor Indonesia</option><option>Video misteri</option></select></div><button class="btn primary" onclick="makeTags()">Susun hashtag</button><div class="result" id="tagResult">Hashtag akan muncul di sini.</div><button class="btn" onclick="copyResult('#tagResult')">Salin hashtag</button><div class="notice">Hashtag tidak menjamin viral. Gunakan yang benar-benar sesuai dengan isi postingan.</div></div>`)}
@@ -92,6 +98,37 @@ if(id==='monetization'){shell('Monetization Tracker','Checklist kesiapan dan cat
 if(id==='advisor'){shell('AI Growth Advisor','Buat rekomendasi awal berdasarkan target dan kendala halaman.',`<div class="panel"><div class="field"><label>Tujuan utama</label><select id="agoal"><option>Meningkatkan followers</option><option>Meningkatkan jangkauan Reels</option><option>Meningkatkan komentar dan share</option><option>Membangun komunitas penonton</option></select></div><div class="field"><label>Kemampuan produksi</label><select id="acap"><option>1-2 konten per minggu</option><option>3-5 konten per minggu</option><option>1 konten per hari</option><option>Lebih dari 1 konten per hari</option></select></div>${field('Topik utama','atopic','Contoh: cuplikan film horor') }<button class="btn primary" onclick="advise()">Buat rencana 7 hari</button><div class="result" id="adviceResult">Rencana strategi akan muncul di sini.</div><button class="btn" onclick="copyResult('#adviceResult')">Salin rencana</button></div>`)}
 if(id==='publishing'){shell('Publishing Center','Siapkan materi publikasi dan lanjutkan ke alat resmi Meta.',`<div class="panel"><h3>Alur publikasi</h3><div class="list"><div class="item"><b>1. Siapkan video dan thumbnail</b><small>Pastikan kamu memiliki hak penggunaan konten.</small></div><div class="item"><b>2. Tinjau caption dan hashtag</b><small>Periksa fakta, ejaan, dan relevansi.</small></div><div class="item"><b>3. Publikasikan melalui Meta</b><small>Gunakan alat resmi atau API yang telah disetujui.</small></div></div><button class="btn primary" onclick="window.open('https://business.facebook.com/latest/home','_blank')">Buka Meta Business Suite ↗</button><div class="notice">Posting otomatis belum diaktifkan. Untuk mengaktifkannya diperlukan Meta App, OAuth, izin Page yang sesuai, dan peninjauan aplikasi bila diwajibkan.</div></div>`)}
 if(id==='settings'){shell('Pengaturan','Kelola data lokal dan informasi integrasi.',`<div class="panel"><h3>Penyimpanan</h3><p class="muted">Data halaman, ide, jadwal, dan catatan disimpan di browser perangkat ini.</p><button class="btn" onclick="exportData()">Ekspor data JSON</button> <button class="btn" onclick="document.getElementById('importFile').click()">Impor data</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"><button class="btn" style="border-color:#8b3447;color:#ff9bad" onclick="clearData()">Hapus semua data lokal</button></div><div class="panel"><h3>Integrasi Meta</h3><p class="muted">Status: belum terhubung.</p><p>Integrasi resmi membutuhkan Meta Developer App, URL kebijakan privasi, OAuth redirect, token yang aman, dan izin yang disetujui.</p><button class="btn" onclick="window.open('https://developers.facebook.com/','_blank')">Meta for Developers ↗</button></div>`)}
+}
+ function connectFacebook(){
+  window.location.href='/api/auth/facebook/login';
+}
+
+async function loadFacebookPages(){
+  const status=$('#fbStatus');
+  const list=$('#fbPageList');
+  if(!status||!list)return;
+  status.textContent='Memeriksa koneksi Facebook...';
+  list.innerHTML='';
+  try{
+    const response=await fetch('/api/auth/facebook/pages',{
+      credentials:'same-origin',
+      cache:'no-store'
+    });
+    const data=await response.json();
+    if(response.status===401){
+      status.textContent='Belum terhubung. Ketuk Hubungkan Facebook untuk memulai.';
+      return;
+    }
+    if(!response.ok||!data.success){
+      throw new Error(data.error||'Gagal memuat halaman.');
+    }
+    status.textContent='Facebook terhubung. Ditemukan '+data.pages.length+' halaman.';
+    list.innerHTML=data.pages.length
+      ? data.pages.map(p=>'<div class="item"><b>'+esc(p.name)+'</b><small>ID: '+esc(p.id)+' • Izin tugas: '+esc((p.tasks||[]).join(', ')||'Tidak tersedia')+'</small></div>').join('')
+      : '<p class="muted">Tidak ada Halaman yang dapat diakses oleh akun ini.</p>';
+  }catch(error){
+    status.textContent='Tidak dapat memeriksa koneksi: '+error.message;
+  }
 }
 function addPage(){let n=$('#pname').value.trim();if(!n)return alert('Isi nama halaman.');pages.push({name:n,url:$('#purl').value.trim()});save('pages',pages);listPages()}
 function listPages(){let el=$('#pageList');if(!el)return;el.innerHTML=pages.length?pages.map((p,i)=>`<div class="item"><b>${esc(p.name)}</b><small>${esc(p.url||'URL belum ditambahkan')}</small> <button class="btn" onclick="delPage(${i})">Hapus</button></div>`).join(''):'<p class="muted">Belum ada halaman.</p>'}
