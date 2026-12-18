@@ -25,7 +25,8 @@ module.exports = async function handler(req, res) {
     redirect_uri: redirectUri,
     config_id: configId,
     response_type: "code",
-    state
+override_default_response_type: "true",
+state
   });
 
   return res.redirect(
